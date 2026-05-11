@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UDI Website Audit · University Design Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+</head>
+<body>
+
+<header class="top-bar">
+  <div class="brand">
+    <div class="brand-mark">U</div>
+    <div class="brand-text">
+      <h1>UDI Website Audit</h1>
+      <p>University Design Institute · Arizona State University</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="top-meta"><strong id="url-count">0</strong> pages · <span id="data-source">loading...</span></span>
+    <button class="sync-btn" id="sync-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Sync sheet
+    </button>
+  </div>
+</header>
+
+<main class="main-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Site structure</h2>
+        <p>Click sections to expand · click any page to audit</p>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button class="ctrl-btn" id="expand-all">Expand all</button>
+        <button class="ctrl-btn" id="collapse-all">Collapse all</button>
+      </div>
+    </div>
+    <div class="stats-strip">
+      <div class="stat total"><div class="n" id="stat-total">0</div><div class="l">Total pages</div></div>
+      <div class="stat keep"><div class="n" id="stat-keep">0</div><div class="l">Keep</div></div>
+      <div class="stat revise"><div class="n" id="stat-revise">0</div><div class="l">Revise</div></div>
+      <div class="stat merge"><div class="n" id="stat-merge">0</div><div class="l">Merge</div></div>
+      <div class="stat remove"><div class="n" id="stat-remove">0</div><div class="l">Remove</div></div>
+    </div>
+    <div class="panel-body" id="tree-container">
+      <div class="loading" id="loading">Loading site structure...</div>
+      <svg id="tree-svg"></svg>
+      <div class="hint-overlay" id="hint-overlay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        Scroll to zoom · drag to pan
+      </div>
+      <div class="canvas-controls-row">
+        <button class="canvas-btn" id="btn-fit" title="Fit to view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg>
+        </button>
+        <button class="canvas-btn" id="btn-center" title="Center view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        </button>
+      </div>
+      <div class="canvas-controls">
+        <button class="canvas-btn" id="btn-zoom-in" title="Zoom in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="zoom-indicator" id="zoom-pct">100%</div>
+        <button class="canvas-btn" id="btn-zoom-out" title="Zoom out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2>Page details</h2>
+        <p>Add audit notes and decisions</p>
+      </div>
+      <button class="ctrl-btn" id="export-btn">Export</button>
+    </div>
+    <div class="panel-body" style="padding: 0;">
+      <div class="empty" id="empty">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <p>Click any node in the tree to view details and add audit notes.</p>
+      </div>
+      <div class="detail" id="detail">
+        <div>
+          <p class="field-label">Page</p>
+          <h3 class="detail-title" id="d-name"></h3>
+          <span class="detail-sub" id="d-sub"></span>
+        </div>
+        <div>
+          <p class="field-label">URL</p>
+          <div class="url-display" id="d-url"></div>
+        </div>
+        <div>
+          <p class="field-label">Audit decision</p>
+          <div class="status-row">
+            <button class="status-chip" data-status="keep">Keep</button>
+            <button class="status-chip" data-status="revise">Revise</button>
+            <button class="status-chip" data-status="merge">Merge</button>
+            <button class="status-chip" data-status="remove">Remove</button>
+          </div>
+        </div>
+        <div>
+          <p class="field-label">Notes & observations</p>
+          <textarea class="notes" id="d-notes" placeholder="Add observations, redesign ideas, content gaps, redundancies..."></textarea>
+        </div>
+        <div class="actions-row">
+          <button class="pri-btn" id="open-page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open page
+          </button>
+          <button class="sec-btn" id="clear-page">Clear</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer-strip"></div>
+
+<div class="modal-backdrop" id="sync-modal">
+  <div class="modal">
+    <h3>Connect Google Sheet</h3>
+    <p>Sync your URL list from a published Google Sheet. Updates appear here after refresh.</p>
+    <div class="modal-steps">
+      <strong>One-time setup:</strong>
+      <ol>
+        <li>In Google Sheets → <strong>File → Share → Publish to web</strong></li>
+        <li>Format: <strong>Comma-separated values (.csv)</strong></li>
+        <li>Click <strong>Publish</strong> → copy the link</li>
+        <li>Paste it below ↓</li>
+      </ol>
+    </div>
+    <label for="sheet-url">Published CSV URL</label>
+    <input type="text" id="sheet-url" placeholder="https://docs.google.com/spreadsheets/.../pub?output=csv" />
+    <div class="modal-actions">
+      <button class="sec-btn" id="modal-cancel" style="flex: 0;">Cancel</button>
+      <button class="sec-btn" id="modal-clear" style="flex: 0;">Use built-in data</button>
+      <button class="pri-btn" id="modal-save" style="flex: 0;">Save & sync</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<!-- App scripts -->
+<script src="urls.js"></script>
+<script src="tree.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
